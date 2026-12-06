@@ -1,3 +1,5 @@
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getPostById, deletePost } from '../services/api';
@@ -108,10 +110,10 @@ const canModify = user && post && user.id === post.user?._id;
           </span>
         </div>
 
-        <div className="post-detail-body">
-          {post.body.split('\n').map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+        <div className="post-detail-body markdown-content">
+          <Markdown remarkPlugins={[remarkGfm]}>
+            {post.body}
+          </Markdown>
         </div>
 
         {canModify && (
