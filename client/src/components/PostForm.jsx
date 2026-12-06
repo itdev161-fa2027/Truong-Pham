@@ -1,5 +1,7 @@
 
 import { useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import './PostForm.css';
 
 const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
@@ -73,21 +75,44 @@ const PostForm = ({ mode, initialData, onSubmit, onCancel, loading }) => {
           )}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="body">Body</label>
-          <textarea
-            id="body"
-            name="body"
-            value={body}
-            onChange={onChange}
-            placeholder="Write your post content here..."
-            rows="12"
-            className={errors.body ? 'input-error' : ''}
-            disabled={loading}
-          />
-          {errors.body && (
-            <span className="field-error">{errors.body}</span>
-          )}
+        <div className="markdown-editor">
+          <div className="form-group">
+            <label htmlFor="body">Body (Markdown)</label>
+            <textarea
+              id="body"
+              name="body"
+              value={body}
+              onChange={onChange}
+              placeholder="Write your post using Markdown..."
+              rows="12"
+              className={errors.body ? 'input-error' : ''}
+              disabled={loading}
+            />
+            {errors.body && (
+              <span className="field-error">{errors.body}</span>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>Markdown Preview</label>
+
+            <div className="markdown-preview markdown-content">
+              {body.trim() ? (
+                <Markdown remarkPlugins={[remarkGfm]}>
+                  {body}
+                </Markdown>
+              ) : (
+                <p className="preview-placeholder">
+                  Your formatted content will appear here.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="markdown-hint">
+          Markdown supported: headings, bold, italic, lists,
+          links, tables, and code blocks.
         </div>
 
         <div className="form-actions">

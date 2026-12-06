@@ -110,3 +110,52 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+/* Markdown Editor */
+.markdown-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.markdown-editor textarea {
+  width: 100%;
+  min-height: 280px;
+  box-sizing: border-box;
+  font-family: monospace;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* Markdown Preview */
+.markdown-preview {
+  min-height: 280px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9fafb;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.preview-placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.markdown-hint {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 20px;
+}
+
+/* Responsive Layout */
+@media (max-width: 768px) {
+  .markdown-editor {
+    grid-template-columns: 1fr;
+  }
+}
