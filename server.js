@@ -206,27 +206,57 @@ app.get('/api/posts', async (req, res) => {
     }
 });
 
-/**
- * @route   GET api/posts/:id
- * @desc    Get single post
- */
-app.get('/api/posts/:id', async (req, res) => {
-    try {
-        const post = await Post.findById(req.params.id)
-            .populate('user', 'name');
 
-        if (!post) {
-            return res.status(404).json({ msg: 'Post not found' });
+/**
+ * @route   GET api/posts
+ * @desc    Get all posts or search by title and body
+ */
+app.get('/api/posts', async (req, res) => {
+    try {
+        const search = req.query.search;
+        let filter = {};
+
+        // Validate the search parameter
+        if (search !== undefined && typeof search !== 'string') {
+            return res.status(400).json({
+                msg: 'Invalid search parameter'
+            });
         }
 
-        res.json(post);
+        // Search posts when a keyword is provided
+        if (search && search.trim()) {
+            // Escape special regex characters
+            const escapedSearch = search.trim().replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&'
+            );
+
+            // Search both title and body, case-insensitive
+            filter = {
+                $or: [
+                    {
+                        title: {
+                            $regex: escapedSearch,
+                            $options: 'i'
+                        }
+                    },
+                    {
+                        body: {
+                            $regex: escapedSearch,
+                            $options: 'i'
+                        }
+                    }
+                ]
+            };
+        }
+
+        const posts = await Post.find(filter)
+            .populate('user', 'name')
+            .sort({ createDate: -1 });
+
+        res.json(posts);
     } catch (error) {
         console.error(error.message);
-
-        if (error.kind === 'ObjectId') {
-            return res.status(404).json({ msg: 'Post not found' });
-        }
-
         res.status(500).send('Server error');
     }
 });
