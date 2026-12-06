@@ -1,4 +1,3 @@
-
 import axios from 'axios';
 
 const API_URL = 'http://localhost:3000/api';
@@ -63,10 +62,14 @@ export const loginUser = async (email, password) => {
   }
 };
 
-// Get all posts
-export const getPosts = async () => {
+// Get all posts or search posts by keyword
+export const getPosts = async (search = '') => {
   try {
-    const response = await api.get('/posts');
+    const response = await api.get('/posts', {
+      params: {
+        search: search.trim(),
+      },
+    });
     return response.data;
   } catch (error) {
     console.error('Error fetching posts:', error);
