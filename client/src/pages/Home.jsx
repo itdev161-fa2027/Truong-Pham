@@ -10,35 +10,70 @@ const Home = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Search states
+  const [search, setSearch] = useState('');
+  const [activeSearch, setActiveSearch] = useState('');
+
   const { user } = useContext(AuthContext);
 
+  // Debounce search input by 300 milliseconds
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setActiveSearch(search.trim());
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [search]);
+
+  // Fetch posts when the active search changes
+  useEffect(() => {
+    let ignore = false;
+
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const data = await getPosts();
-        setPosts(data);
         setError(null);
+
+        const data = await getPosts(activeSearch);
+
+        if (!ignore) {
+          setPosts(data);
+        }
       } catch (err) {
-        setError(
-          'Failed to load posts. Make sure the backend server is running.'
-        );
-        console.error(err);
+        if (!ignore) {
+          setError(
+            'Failed to load posts. Make sure the backend server is running.'
+          );
+          console.error(err);
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     };
 
     fetchPosts();
-  }, []);
 
-  if (loading) {
-    return <div className="container loading">Loading posts...</div>;
-  }
+    return () => {
+      ignore = true;
+    };
+  }, [activeSearch]);
 
-  if (error) {
-    return <div className="container error">{error}</div>;
-  }
+  // Submit search immediately
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setActiveSearch(search.trim());
+  };
+
+  // Clear search and show all posts
+  const handleClear = () => {
+    setSearch('');
+    setActiveSearch('');
+  };
 
   return (
     <div className="container">
@@ -57,16 +92,72 @@ const Home = () => {
         )}
       </div>
 
-      {posts.length === 0 ? (
-        <div className="no-posts">
-          <p>No posts yet. Check back later!</p>
-        </div>
+      {/* Search form */}
+      <form className="search-form" onSubmit={handleSearch}>
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Search posts by title or content..."
+          aria-label="Search posts"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        <button type="submit" className="search-button">
+          Search
+        </button>
+
+        <button
+          type="button"
+          className="clear-search-button"
+          onClick={handleClear}
+        >
+          Clear
+        </button>
+      </form>
+
+      {/* Loading and error messages */}
+      {loading ? (
+        <div className="loading">Loading posts...</div>
+      ) : error ? (
+        <div className="error">{error}</div>
       ) : (
-        <div className="posts-list">
-          {posts.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
-        </div>
+        <>
+          {/* Search results count */}
+          <div className="search-results" aria-live="polite">
+            {activeSearch ? (
+              <p>
+                Found {posts.length}{' '}
+                {posts.length === 1 ? 'post' : 'posts'} for "
+                {activeSearch}"
+              </p>
+            ) : (
+              <p>
+                Showing {posts.length}{' '}
+                {posts.length === 1 ? 'post' : 'posts'}
+              </p>
+            )}
+          </div>
+
+          {/* Display posts or empty results */}
+          {posts.length === 0 ? (
+            <div className="no-posts">
+              {activeSearch ? (
+                <p>
+                  No posts found. Try a different search keyword.
+                </p>
+              ) : (
+                <p>No posts yet. Check back later!</p>
+              )}
+            </div>
+          ) : (
+            <div className="posts-list">
+              {posts.map((post) => (
+                <PostCard key={post._id} post={post} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
